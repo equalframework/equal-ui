@@ -183,8 +183,13 @@ export default class WidgetText extends Widget {
                 }
                 else {
                     this.$elem = $('<div class="sb-ui-textarea" />');
-                    // convert breaks to <br /> only if usage is text/plain
-                    this.$elem.append( $('<div class="textarea-content" />').html(this.adaptIn(value)) );
+                    if(this.readonly && this.getUsage().includes('text/html')) {
+                        this.$elem.append(this.createReadonlyHtmlFrame(this.adaptIn(value)));
+                    }
+                    else {
+                        // convert breaks to <br /> only if usage is text/plain
+                        this.$elem.append( $('<div class="textarea-content" />').html(this.adaptIn(value)) );
+                    }
                     if(this.config.hasOwnProperty('height') && this.config.height > 0) {
                         this.$elem.css({height: this.config.height + 'px'});
                     }
@@ -218,6 +223,74 @@ export default class WidgetText extends Widget {
             }
         }
         return usage;
+    }
+
+    /**
+     * Render read-only HTML in an isolated document instead of the application DOM.
+     */
+    private createReadonlyHtmlFrame(value: string): HTMLIFrameElement {
+        const frame = document.createElement('iframe');
+        frame.className = 'textarea-content-frame';
+        frame.title = this.label;
+        frame.setAttribute('sandbox', '');
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.srcdoc = `<!doctype html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">
+                <style>
+                    html, body {
+                        box-sizing: border-box;
+                        margin: 0;
+                        min-height: 100%;
+                        background: white;
+                    }
+                    body {
+                        padding: 12px 15px;
+                        color: rgba(0, 0, 0, .87);
+                        font-family: Roboto, sans-serif;
+                        font-size: 14px;
+                        line-height: 1.42;
+                        overflow-wrap: break-word;
+                        white-space: pre-wrap;
+                    }
+                    p {
+                        margin: 0;
+                        padding: 0;
+                    }
+                    ol, ul {
+                        display: block;
+                        margin: 4px 0;
+                        padding: 0 0 0 40px;
+                    }
+                    ol > li {
+                        display: list-item;
+                        list-style-position: outside;
+                        list-style-type: decimal;
+                        padding-left: 0;
+                    }
+                    ul > li {
+                        display: list-item;
+                        list-style-position: outside;
+                        list-style-type: disc;
+                        padding-left: 0;
+                    }
+                    li::before {
+                        content: none;
+                        display: none;
+                    }
+                    blockquote {
+                        border: 0;
+                        display: block;
+                        margin: 1em 20px;
+                        padding: 0;
+                    }
+                </style>
+            </head>
+            <body>${value}</body>
+            </html>`;
+        return frame;
     }
 
     /**
