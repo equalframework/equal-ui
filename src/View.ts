@@ -1432,10 +1432,15 @@ export class View {
             }
         }
 
-        if(this.custom_actions.hasOwnProperty('ACTION.CREATE_INLINE') || (this.mode !== 'view' && header_layout === 'inline' && has_action_create && !header_actions_disabled)) {
+        if(this.custom_actions.hasOwnProperty('ACTION.CREATE_INLINE')) {
             // create & create_inline are mutually exclusive
             has_action_create = false;
             has_action_create_inline = this.isActionEnabled(this.custom_actions['ACTION.CREATE_INLINE'], this.mode, action_object);
+        }
+        else if(this.mode !== 'view' && header_layout === 'inline' && has_action_create && !header_actions_disabled) {
+            // Inline creation is the default for an inline header in edit mode.
+            has_action_create = false;
+            has_action_create_inline = true;
         }
 
         console.debug('View::layoutListHeader:resulting = has_action_ ', has_action_select, has_action_create, has_action_create_inline, header_layout, this.custom_actions, this.entity, this.getId());
@@ -1641,6 +1646,8 @@ export class View {
             }
         }
 
+        const advanced_layout_ready = $.Deferred();
+
         // append advanced layout if requested
         if(this.hasAdvancedFilters()) {
             $elem.addClass('has-advanced-filters');
@@ -1684,6 +1691,7 @@ export class View {
                 };
                 let $container = view.getContainer();
                 $layout.append($container);
+                advanced_layout_ready.resolve();
                 // detect view submission / change
                 view.addSubscriber(['change'], async () => {
                     await updateParams();
@@ -1752,11 +1760,11 @@ export class View {
                 this.$layoutContainer.css({height: 'calc(100% - ' + head_height + 'px)'});
             });
 
-            this.isDomReady().then( () => {
+            $.when(this.isDomReady(), advanced_layout_ready).then( () => {
                 if(this.config.header?.advanced_search?.open) {
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
-                            if($elem.hasClass('has-advanced-filters')) {
+                            if($elem.hasClass('has-advanced-filters') && !$elem.hasClass('is-advanced-open')) {
                                 $advanced_filters_button.trigger('click');
                             }
                         });
@@ -3348,6 +3356,9 @@ export class View {
         if(selection.length && !this.$container.find('.sb-view-header-list-actions-selected-edit').length) {
             const header_layout = this.getHeaderLayout();
 
+            // Inline editing and row reordering are mutually exclusive.
+            this.layout.setDragAndDropEnabled(false);
+
             this.$headerContainer.find('#' + 'SB_ACTION_ITEM-' + 'SB_ACTIONS_BUTTON_INLINE_UPDATE').hide();
             this.$headerContainer.find('#' + 'SB_ACTION_ITEM-' + 'SB_ACTIONS_BUTTON_BULK_ASSIGN').show();
 
@@ -3402,22 +3413,8 @@ export class View {
                                         const response = await ApiService.update(this.entity, [object_id], this.model.export(object, object), false, this.getLang(), {force: false, previous_state: object.state, previous_modified: object.modified});
                                         $tr.trigger('_toggle_mode', 'view');
                                         $tr.attr('data-edit', '0');
-                                        // keep the display value of updated many2one fields: model_update only returns their id
                                         if(Array.isArray(response) && response.length) {
-                                            const response_values = {...response[0]};
-
-                                            for(const field of Object.keys(object)) {
-                                                const local_value = object[field];
-
-                                                if(this.model.getFinalType(field) === 'many2one'
-                                                    && response_values[field] == local_value.id
-                                                    && local_value !== null && typeof local_value === 'object'
-                                                ) {
-                                                    response_values[field] = local_value;
-                                                }
-                                            }
-
-                                            this.model.reset(object_id, response_values);
+                                            this.model.reset(object_id, response[0]);
                                         }
                                         resolve(true);
                                     }
@@ -3449,6 +3446,7 @@ export class View {
                             // refresh from the local model to recompute list operations
                             await this.onchangeModel();
                             this.layout.setSelection(selection);
+                            this.layout.setDragAndDropEnabled(true);
                         })
                         .catch( () => {
 
@@ -3477,6 +3475,7 @@ export class View {
                 $action_set_selected_edit_actions.remove();
                 this.$headerContainer.find('#'+'SB_ACTION_ITEM-'+'SB_ACTIONS_BUTTON_INLINE_UPDATE').show();
                 this.$headerContainer.find('#'+'SB_ACTION_ITEM-'+'SB_ACTIONS_BUTTON_BULK_ASSIGN').hide();
+                this.layout.setDragAndDropEnabled(true);
                 /*
                 this.selected_ids = [];
                 this.layout.setSelection(this.selected_ids);
@@ -3793,15 +3792,12 @@ export class View {
                 }
                 // handle other HTTP status (200 - success, 201 - created, 204 - no content)
                 else {
-                    console.debug('View::performAction - status `other`: refreshing main context');
-                    // refresh main view of current context
-                    let parentView: View = this.getContext().getView();
-                    // #memo - this will trigger updatedContext
-                    await parentView.onchangeView();
-
-                    // refresh current view
-                    // #memo - this will trigger updatedContext
-                    // await this.onchangeView();
+                    if(action?.refresh !== false) {
+                        console.debug('View::performAction - status `other`: refreshing view');
+                        const targetView: View = action?.refresh_context === true ? this.getContext().getView() : this;
+                        // #memo - this will trigger updatedContext
+                        await targetView.onchangeView();
+                    }
                 }
             }
             catch(response) {
