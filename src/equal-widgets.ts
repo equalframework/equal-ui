@@ -7,6 +7,7 @@ import WidgetDateTime from "./widgets/WidgetDateTime";
 import WidgetInteger from "./widgets/WidgetInteger";
 import WidgetFloat from "./widgets/WidgetFloat";
 import WidgetString from "./widgets/WidgetString";
+import WidgetSecret from "./widgets/WidgetSecret";
 import WidgetText from "./widgets/WidgetText";
 import WidgetJson from "./widgets/WidgetJson";
 import WidgetLink from "./widgets/WidgetLink";
@@ -104,6 +105,8 @@ class WidgetFactory {
                 return new WidgetText(layout, label, value, config);
             case 'json':
                 return new WidgetJson(layout, label, value, config);
+            case 'secret':
+                return new WidgetSecret(layout, label, value, config);
             case 'string':
                 if(config.hasOwnProperty('usage') && config.usage.substring(0, 5) == 'color') {
                     // WidgetSelect with predefined std colors
@@ -151,7 +154,17 @@ class WidgetFactory {
         if(usage.includes('text/plain') && length && parseInt(length) <= 255) {
             usage = 'text/plain.short';
         }
+        if(usage.indexOf('password') === 0) {
+            usage = 'password';
+        }
+        else if(usage.indexOf('secret') === 0) {
+            usage = 'secret';
+        }
         switch(usage) {
+            case 'password':
+            case 'secret':
+                result = 'secret';
+                break;
             case 'date':
             case 'date/short':
             case 'date/medium':
