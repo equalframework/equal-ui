@@ -437,6 +437,26 @@ export class Model {
                 this.has_changed[id] = [];
                 this.clearFieldErrors(id);
                 for(let field in values) {
+                    const current_value = object[field];
+                    const response_value = values[field];
+
+                    // model_update can return many2one values as ids or as partial objects
+                    // without `name`. Keep the locally loaded display value when the related
+                    // object did not change.
+                    if(this.getFinalType(field) === 'many2one'
+                        && current_value !== null && typeof current_value === 'object'
+                        && current_value.hasOwnProperty('id')
+                    ) {
+                        if(response_value !== null && typeof response_value === 'object'
+                            && response_value.id == current_value.id
+                        ) {
+                            object[field] = {...current_value, ...response_value};
+                            continue;
+                        }
+                        if(response_value == current_value.id) {
+                            continue;
+                        }
+                    }
                     object[field] = values[field];
                 }
             }
