@@ -24,6 +24,7 @@ body, html {
     margin: 0;
     padding: 0;
     height:100%;
+    background-color: white !important;
 }
 
 body.no-scroll {
@@ -770,6 +771,16 @@ body > .header-view-details-popup .header-view-details-body div {
     font-size: 14px;
 }
 
+.sb-widget.sb-ui-textarea .textarea-content-frame {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: white;
+}
+
 .sb-widget.sb-ui-textarea .textarea-content:hover {
     background-color: #f6f6f6
 }
@@ -1077,7 +1088,7 @@ body > .header-view-details-popup .header-view-details-body div {
     font-size: 14px !important;
     line-height: 1.42 !important;
     padding: 12px 15px !important;
-    white-space: pre-wrap !important;
+    white-space: pre-wrap;
     word-wrap: break-word !important;
     background-color: white;
 }
@@ -1086,6 +1097,10 @@ body > .header-view-details-popup .header-view-details-body div {
 .sb-widget.sb-ui-textarea .textarea-content p {
     margin: 0 !important;
     padding: 0 !important;
+}
+
+.sb-widget.sb-ui-textarea[data-usage^="text/html"] .textarea-content {
+    white-space: normal !important;
 }
 
 .sb-widget.sb-ui-textarea[data-usage^="text/html"] .ql-editor ol,
@@ -1801,7 +1816,7 @@ button.mdc-icon-button:hover, button.mdc-icon-button:active, button.mdc-icon-but
 
 .mdc-text-field:not(.mdc-text-field--disabled) .mdc-text-field__icon {
     color: rgba(0,0,0,.54);
-    background-color: white;
+    background-color: transparent;
 }
 
 .mdc-text-field--focused .mdc-text-field-helper-line .mdc-text-field-helper-text {
@@ -1902,6 +1917,28 @@ button.mdc-icon-button:hover, button.mdc-icon-button:active, button.mdc-icon-but
 
 .mdc-text-field--invalid .mdc-text-field-helper-line .mdc-text-field-helper-text--validation-msg {
     color: var(--mdc-theme-error, #b00020) !important;
+}
+
+.sb-widget-type-secret .sb-ui-text-field-input[type="password"] {
+    letter-spacing: 2px;
+}
+
+.sb-widget-type-secret .mdc-text-field__icon {
+    cursor: default;
+}
+
+.sb-widget-type-secret.sb-widget-mode-edit .mdc-text-field__icon--trailing {
+    cursor: pointer;
+}
+
+.sb-widget-secret-compact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sb-widget-secret-compact .material-icons {
+    font-size: 18px;
 }
 
 .mdc-text-field--focused:not(.mdc-text-field--disabled) .mdc-floating-label {
