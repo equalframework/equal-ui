@@ -200,13 +200,13 @@ class UIHelper {
      *
      * @param type  'filled' (default) or 'outlined'
      */
-    public static createInput(id: string, label: string, value: string, helper: string = '', icon: string = '', disabled: boolean = false, type: string = 'filled', trailing_icon: string = '') {
+    public static createInput(id: string, label: string, value: string, helper: string = '', leading_icon: string = '', disabled: boolean = false, type: string = 'filled', trailing_icon: string = '') {
         let $elem = $('\
         <div id="' + id + '"> \
-            <label class="sb-ui-text-field mdc-text-field mdc-text-field--' + type + ' mdc-text-field--with-trailing-icon"> \
+            <label class="sb-ui-text-field mdc-text-field mdc-text-field--' + type + ((leading_icon.length)?' mdc-text-field--with-leading-icon':'') + ((trailing_icon.length)?' mdc-text-field--with-trailing-icon':'') + '"> \
                 <span class="mdc-text-field__ripple"></span> \
                 <span class="sb-ui-text-field-label mdc-floating-label">' + label + '</span> \
-                ' + ((icon.length)?'<i aria-hidden="true" class="material-icons mdc-text-field__icon">' + icon + '</i>':'')+'\
+                ' + ((leading_icon.length)?'<i aria-hidden="true" class="material-icons mdc-text-field__icon mdc-text-field__icon--leading">' + leading_icon + '</i>':'')+'\
                 <input id="' + id + '_input" ' + ( (disabled)?'disabled':'' )+' class="sb-ui-text-field-input mdc-text-field__input" type="text" role="presentation" autocorrect="off" autocomplete="off" spellcheck="false" value="' + value + '"> \
                 ' + ((trailing_icon.length)?'<i class="material-icons mdc-text-field__icon mdc-text-field__icon--trailing" tabindex="0" role="button">' + trailing_icon + '</i>':'') + '\
                 <span class="mdc-line-ripple"></span> \
@@ -247,12 +247,14 @@ class UIHelper {
         return $elem;
     }
 
-    public static createInputView(id: string, label: string, value: string, helper: string) {
+    public static createInputView(id: string, label: string, value: string, helper: string = '', leading_icon: string = '', disabled: boolean = true, type: string = 'filled', trailing_icon: string = '') {
         let $elem = $('\
         <div id="' + id + '"> \
-        <label class="sb-ui-text-field mdc-text-field mdc-text-field--filled"> \
+        <label class="sb-ui-text-field mdc-text-field mdc-text-field--' + type + ((leading_icon.length)?' mdc-text-field--with-leading-icon':'') + ((trailing_icon.length)?' mdc-text-field--with-trailing-icon':'') + '"> \
             <span class="sb-ui-text-field-label mdc-floating-label">' + label + '</span> \
-            <input id="' + id + '_input" disabled class="sb-ui-text-field-input mdc-text-field__input" type="text" value="' + value + '"> \
+            ' + ((leading_icon.length)?'<i aria-hidden="true" class="material-icons mdc-text-field__icon mdc-text-field__icon--leading">' + leading_icon + '</i>':'')+'\
+            <input id="' + id + '_input" ' + ( (disabled)?'disabled':'' )+' class="sb-ui-text-field-input mdc-text-field__input" type="text" value="' + value + '"> \
+            ' + ((trailing_icon.length)?'<i aria-hidden="true" class="material-icons mdc-text-field__icon mdc-text-field__icon--trailing">' + trailing_icon + '</i>':'') + '\
             <span class="mdc-line-ripple"></span>\
         </label> \
         <div class="mdc-text-field-helper-line"> \
