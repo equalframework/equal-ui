@@ -2,6 +2,7 @@ import { View, Layout } from "../equal-lib";
 import moment from 'moment/moment.js';
 import { EnvService } from "../equal-services";
 import Popover from "../Popover";
+import { Domain } from "../Domain";
 
 /**
  * This singleton is used to increase speed of UUID generation by using pseudo random values,
@@ -413,6 +414,36 @@ export default class Widget {
             n = 0;
         }
         return `${n}px`;
+    }
+
+    protected resolveStyles(object: any, parent: any = {}): any {
+        if(!Array.isArray(this.config.styles)) {
+            return this.config.styles ?? {};
+        }
+
+        let styles: any = {};
+        const user = this.getLayout().getUser();
+        const env = this.getLayout().getEnv();
+
+        for(const styleSet of this.config.styles) {
+            if(!styleSet || typeof styleSet !== 'object') {
+                continue;
+            }
+            let visible = true;
+
+            if(typeof styleSet.visible === 'boolean') {
+                visible = styleSet.visible;
+            }
+            else if(Array.isArray(styleSet.visible)) {
+                visible = new Domain(styleSet.visible).evaluate(object, user, parent, env);
+            }
+
+            if(visible) {
+                styles = {...styles, ...(styleSet.apply ?? {})};
+            }
+        }
+
+        return styles;
     }
 
     protected applyStyling($elem: any, styles: any = this.config.styles){
