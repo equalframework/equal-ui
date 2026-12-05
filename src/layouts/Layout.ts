@@ -58,6 +58,8 @@ export class Layout implements LayoutInterface{
 
     public loading(loading:boolean) {}
 
+    public setDragAndDropEnabled(enabled: boolean) {}
+
     /*
         Common methods meant to be overloaded in inherited classes
     */
