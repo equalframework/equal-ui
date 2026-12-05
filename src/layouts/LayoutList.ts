@@ -11,6 +11,7 @@ export class LayoutList extends Layout {
 
     // max counter, to compute the width that must be allocated to the contols/actions columns
     private max_visible_controls: number = 0;
+    private drag_and_drop_enabled: boolean = true;
 
     public async init() {
         console.debug('LayoutList::init');
@@ -57,6 +58,21 @@ export class LayoutList extends Layout {
         else {
             $loader.hide();
         }
+    }
+
+    public setDragAndDropEnabled(enabled: boolean) {
+        this.drag_and_drop_enabled = enabled;
+
+        if(!this.$layout) {
+            return;
+        }
+
+        const $tbody = this.$layout.find('tbody').first();
+        if(!$tbody.length || !$tbody.data('ui-sortable')) {
+            return;
+        }
+
+        $tbody.sortable(enabled ? 'enable' : 'disable');
     }
 
     protected layout() {
@@ -624,6 +640,9 @@ export class LayoutList extends Layout {
                 ApiService.update(this.view.getEntity(), [object.id], {order: object.order}, true, this.view.getLang(), {force: true, previous_state: current_object?.state, previous_modified: current_object?.modified});
             }
         });
+
+        // Preserve the requested state if the table was redecorated while inline editing.
+        this.setDragAndDropEnabled(this.drag_and_drop_enabled);
     }
 
     private getTableViewSchema(view_schema: any) {
