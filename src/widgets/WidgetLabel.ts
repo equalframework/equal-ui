@@ -26,7 +26,7 @@ export default class WidgetLabel extends Widget {
             .appendTo(this.$elem);
 
         // decorate the widget according to styles present in config
-        this.applyStyling($text);
+        this.applyStyling($text, this.resolveStyles(this.config.object ?? {}));
 
         return this.$elem
             .addClass('sb-widget')

@@ -469,9 +469,9 @@ export class LayoutForm extends Layout {
 
                 let config = widget.getConfig();
 
-                // #todo - parse style here (instead of inside Widget)
-
                 if( config['widget_type'] == 'label') {
+                    widget.setConfig({...config, object});
+
                     let visible = true;
                     // handle visibility tests (domain)
                     if(config.hasOwnProperty('visible')) {

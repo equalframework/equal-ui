@@ -45,7 +45,7 @@ export default class WidgetOne2Many extends WidgetMany2Many {
                     .css({'display': 'inline-block'})
                     .text(name);
 
-                this.applyStyling($item, this.resolveStyles(object));
+                this.applyStyling($item, this.resolveStyles(object, this.config.object ?? {}));
                 $elem.append($item);
             }
         }).catch((response: any) => {
@@ -141,37 +141,6 @@ export default class WidgetOne2Many extends WidgetMany2Many {
     private isReference(value: any): boolean {
         return typeof value === 'string'
             && ['object.', 'user.', 'parent.', 'env.', 'date.'].some((prefix: string) => value.indexOf(prefix) === 0);
-    }
-
-    private resolveStyles(object: any): any {
-        if(!Array.isArray(this.config.styles)) {
-            return this.config.styles ?? {};
-        }
-
-        let styles: any = {};
-        const user = this.getLayout().getUser();
-        const parent = this.config.object ?? {};
-        const env = this.getLayout().getEnv();
-
-        for(const styleSet of this.config.styles) {
-            if(!styleSet || typeof styleSet !== 'object') {
-                continue;
-            }
-            let visible = true;
-
-            if(typeof styleSet.visible === 'boolean') {
-                visible = styleSet.visible;
-            }
-            else if(Array.isArray(styleSet.visible)) {
-                visible = new Domain(styleSet.visible).evaluate(object, user, parent, env);
-            }
-
-            if(visible) {
-                styles = {...styles, ...(styleSet.apply ?? {})};
-            }
-        }
-
-        return styles;
     }
 
 }
