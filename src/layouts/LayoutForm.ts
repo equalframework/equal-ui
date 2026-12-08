@@ -147,9 +147,11 @@ export class LayoutForm extends Layout {
                             .addClass('sb-view-form-section-tab')
                             .attr('data-section_id', section_id)
                             .on('click', () => {
-                                $group.find('.sb-view-form-section').hide();
-                                $group.find('.sb-view-form-section-tab').removeClass('is-active');
-                                $group.find('#' + section_id).show();
+                                // Only switch sections owned by this group. A section can contain
+                                // an embedded View whose own sections must remain untouched.
+                                $group.children('.sb-view-form-section').hide();
+                                $group.children('.sb-view-form-sections-tabbar').find('.sb-view-form-section-tab').removeClass('is-active');
+                                $group.children('#' + section_id).show();
                                 $tab.addClass('is-active');
                             });
 
@@ -412,7 +414,8 @@ export class LayoutForm extends Layout {
                     });
 
                     // pass-2 - update tabs visibility, if any
-                    let $tabs = $group.find('.sb-view-form-section-tab');
+                    // Ignore tabs belonging to Views embedded in this form section.
+                    let $tabs = $group.children('.sb-view-form-sections-tabbar').find('.sb-view-form-section-tab');
 
                     // when active tab is hidden, the next visible one must be auto selected (always enabled for single tab)
                     let visible_tabs: any[] = [];
@@ -421,7 +424,7 @@ export class LayoutForm extends Layout {
                     $tabs.each( (i: number, elem: any) => {
                         let $tab = $(elem);
                         // by default, make sure related section is hidden
-                        $group.find('#' + $tab.attr('data-section_id')).hide();
+                        $group.children('#' + $tab.attr('data-section_id')).hide();
                         const visible = evaluateConditionalValue($tab.attr('data-visible') ?? '', object, user, {}, this.getEnv());
                         if(visible) {
                             $tab.show();
