@@ -1415,6 +1415,9 @@ export class View {
         // right side : the actions specific to the view, and depending on object status
         let $view_actions = $('<div />').addClass('sb-view-header-actions-view').appendTo($actions_set);
 
+        // overlay to cover the buttons and prevent additional click while action is processing
+        $actions_set.append($('<div />').addClass('disable-overlay'));
+
         // assign select & create default behavior
         let has_action_select = this.purpose === 'add' || this.purpose === 'select';
         let has_action_create = ['list', 'cards'].indexOf(this.type) >= 0 && (this.purpose !== 'widget' || this.mode === 'edit');
