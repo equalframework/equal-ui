@@ -1848,7 +1848,9 @@ button.mdc-icon-button:hover, button.mdc-icon-button:active, button.mdc-icon-but
     background: transparent !important;
 }
 
-.sb-widget:hover .mdc-text-field-helper-text, .mdc-text-field-helper-line:hover .mdc-text-field-helper-text {
+.sb-widget:hover > .mdc-text-field-helper-line > .mdc-text-field-helper-text,
+.sb-widget > :hover > .mdc-text-field-helper-line > .mdc-text-field-helper-text,
+.mdc-text-field-helper-line:hover > .mdc-text-field-helper-text {
     opacity: 1 !important;
 }
 
