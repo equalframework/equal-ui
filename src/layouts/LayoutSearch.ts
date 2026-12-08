@@ -56,8 +56,6 @@ export class LayoutSearch extends Layout {
         let model_fields = this.view.getModelFields();
 
         let translation = this.view.getTranslation();
-        let view_config = this.view.getConfig();
-
         const submit_mode = this.view.getConfig().header?.advanced_search?.submit || 'auto';
 
         if(!view_schema.hasOwnProperty('layout') || !view_schema.layout.hasOwnProperty('groups')) {
@@ -87,11 +85,6 @@ export class LayoutSearch extends Layout {
                 $group.append($('<div/>').addClass('sb-view-form-group-title').text(group_title));
             }
 
-            let selected_section = 0;
-            if(view_config && view_config.hasOwnProperty('selected_sections') && view_config.selected_sections.hasOwnProperty(i)) {
-                selected_section = view_config.selected_sections[i];
-            }
-
             let $tabs = UIHelper.createTabBar('sections-' + group_id, '', '').addClass('sb-view-form-sections-tabbar');
 
             if(group.sections.length > 1 ||  group.sections[0].hasOwnProperty('label')){
@@ -103,10 +96,6 @@ export class LayoutSearch extends Layout {
 
                 let $section = $('<div />').attr('id', section_id).addClass('sb-view-form-section mdc-layout-grid').appendTo($group);
 
-                if(j != selected_section) {
-                    $section.hide();
-                }
-
                 if(group.sections.length > 1 || section.hasOwnProperty('label')) {
                     // try to resolve the section title
                     let section_title = (section.hasOwnProperty('label'))?section.label:section_id;
@@ -114,11 +103,7 @@ export class LayoutSearch extends Layout {
                         section_title = TranslationService.resolve(translation, 'view', [this.view.getId(), 'layout'], section.id, section_title);
                     }
 
-                    let $tab = UIHelper.createTabButton(section_id + '-tab', section_title, (j == selected_section)).addClass('sb-view-form-section-tab')
-                    .on('click', () => {
-                        $group.find('.sb-view-form-section').hide();
-                        $group.find('#'+section_id).show();
-                    });
+                    let $tab = UIHelper.createTabButton(section_id + '-tab', section_title, true).addClass('sb-view-form-section-tab');
 
                     if(section.hasOwnProperty('visible')) {
                         $tab.attr('data-visible', JSON.stringify(section.visible));
