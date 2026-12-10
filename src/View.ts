@@ -3629,12 +3629,12 @@ export class View {
                 if(visible) {
                     $container
                         .attr('data-visible', '1')
-                        .css({'visibility': 'visible', 'pointer-events': ''});
+                        .show();
                 }
                 else {
                     $container
                         .attr('data-visible', '0')
-                        .css({'visibility': 'hidden', 'pointer-events': 'none'});
+                        .hide();
                 }
             }
         };
