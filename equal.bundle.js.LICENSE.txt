@@ -371,10 +371,6 @@ PERFORMANCE OF THIS SOFTWARE.
 
 /*! ../node_modules/css-loader/dist/runtime/cssWithMappingToString.js */
 
-/*! ../node_modules/quill/dist/quill.core.css */
-
-/*! ../node_modules/quill/dist/quill.snow.css */
-
 /*! ../plugin */
 
 /*! ../position */
@@ -770,6 +766,10 @@ PERFORMANCE OF THIS SOFTWARE.
 /*! moment/moment.js */
 
 /*! quill */
+
+/*! quill/dist/quill.core.css */
+
+/*! quill/dist/quill.snow.css */
 
 /*! regenerator-runtime */
 
