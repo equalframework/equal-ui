@@ -891,6 +891,20 @@ export class LayoutList extends Layout {
                 }
                 const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
                 // #todo - handle other interactions (`open`, `navigate`, `autofocus`, `click_right`,`ctrl_click`,`ctrl_click_right`,`dblclick`,`dblclick_right`)
+                if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
+                    console.debug('view with explicit discard of ctrl_click event');
+                    return;
+                }
+                if(event.ctrlKey || event.metaKey) {
+                    const context = JSON.stringify({
+                        view: `form.${this.view.name}`,
+                        entity: this.view.getEntity(),
+                        domain: ['id', '=', object.id]
+                    });
+                    const url = `${window.location.pathname}#/?context=${encodeURIComponent(context)}`;
+                    window.open(url, '_blank');
+                    return;
+                }
                 if(interactions.hasOwnProperty('click') && interactions.click === false) {
                     console.debug('view with explicit discard of click event');
                     return;
