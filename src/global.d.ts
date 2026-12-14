@@ -3,6 +3,10 @@ declare var componentHandler: any;
 
 // declare function moment(date: any): any;
 
+/** Modules loaded for their side effects by Webpack. */
+declare module '*.css';
+declare module 'moment/locale/*';
+
 
 
 /** From JQuery custom widgets */

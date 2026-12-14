@@ -12,8 +12,8 @@ import 'moment/locale/es';
 require("../css/material-basics.css");
 require("../css/equal.css");
 
-import "../node_modules/quill/dist/quill.core.css";
-import "../node_modules/quill/dist/quill.snow.css";
+import "quill/dist/quill.core.css";
+import "quill/dist/quill.snow.css";
 
 // This project uses MDC library (material design components)
 // @see https://github.com/material-components/material-components-web/blob/master/docs/getting-started.md
