@@ -681,23 +681,29 @@ export class Frame {
             mode: context.getMode()
         };
 
-        const $body = $('<div />')
+        const $viewDetails = $('<div />')
+            .addClass('header-view-details-view')
             .append( $('<div />').attr('title', details.entity).html('Entity: <b>'+details.entity+'</b>') )
+            .append( $('<div />').attr('title', details.view).html('View: <b>' + details.view+'</b>') )
+            .append( $('<div />').attr('title', details.purpose).html('Purpose: <b>' + details.purpose + '</b>') )
+            .append( $('<div />').attr('title', details.mode).html('Mode: <b>' + details.mode + '</b>') );
+
+        const $databaseDetails = $('<div />')
+            .addClass('header-view-details-database')
             .append( $('<div />').attr('title', modelSchema.table).html('Table: <b>' + modelSchema.table + '</b>') );
 
         if(context.getType() === 'form') {
             const objects = await context.getView().getModel().get();
             if(objects.length && typeof objects[0].id !== 'undefined' && objects[0].id !== null) {
                 details.object_id = objects[0].id;
-                $body.append( $('<div />').attr('title', details.object_id).html('Id: <b>' + details.object_id + '</b>') );
+                $databaseDetails.append( $('<div />').attr('title', details.object_id).html('Id: <b>' + details.object_id + '</b>') );
             }
         }
 
-        $body
-            .append( $('<div />').attr('title', details.view).html('View: <b>' + details.view+'</b>') )
-            .append( $('<div />').attr('title', details.purpose).html('Purpose: <b>' + details.purpose + '</b>') )
-            .append( $('<div />').attr('title', details.mode).html('Mode: <b>' + details.mode + '</b>') );
-
+        const $body = $('<div />')
+            .addClass('header-view-details-content')
+            .append($viewDetails)
+            .append($databaseDetails);
 
         const url = '/workbench/#/package/' + EntityHelper.getPackageName(context.getEntity()) + '/view/' + EntityHelper.getClassName(context.getEntity()) + ':' + context.getType() + '.' + context.getName() + '/edit';
 
