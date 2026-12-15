@@ -594,16 +594,23 @@ export default class WidgetMany2One extends Widget {
                         if(value.length && this.config.has_action_open) {
                             this.$elem.append($button_open);
                             // open targeted object in new context
-                            $button_open.on('click', async () => {
-                                if(this.config.hasOwnProperty('object_id') && this.config.object_id && this.config.object_id > 0) {
-                                    let view_type = 'form';
-                                    let view_name = (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default';
-                                    this.getLayout().openContext({
-                                        entity: this.config.foreign_object,
-                                        type: view_type,
-                                        name: view_name,
-                                        domain: ['id', '=', this.config.object_id]
-                                    });
+                            $button_open.on('click', async (event) => {
+                                if(!this.config.hasOwnProperty('object_id') || !this.config.object_id || this.config.object_id <= 0) {
+                                    return;
+                                }
+
+                                const context = {
+                                    entity: this.config.foreign_object,
+                                    type: 'form',
+                                    name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
+                                    domain: ['id', '=', this.config.object_id]
+                                };
+
+                                if(event.ctrlKey || event.metaKey) {
+                                    this.getLayout().openContextInNewTab(context);
+                                }
+                                else {
+                                    this.getLayout().openContext(context);
                                 }
                             });
                         }
@@ -658,18 +665,7 @@ export default class WidgetMany2One extends Widget {
                                         return;
                                     }
 
-                                    const url = new URL(window.location.href);
-                                    const usesHashRouting = /^#\//.test(url.hash);
-                                    if(usesHashRouting) {
-                                        // example: /app/#/?context=...
-                                        url.hash = `/?${new URLSearchParams({context: JSON.stringify(context)})}`;
-                                    }
-                                    else {
-                                        // example: /app/current-route?context=...
-                                        url.searchParams.set('context', JSON.stringify(context));
-                                        url.hash = '';
-                                    }
-                                    window.open(url.toString(), '_blank', 'noopener');
+                                    this.getLayout().openContextInNewTab(context);
                                 }
                                 else {
                                     if(
@@ -682,8 +678,6 @@ export default class WidgetMany2One extends Widget {
 
                                     this.getLayout().openContext(context);
                                 }
-
-                                event.stopPropagation();
                             });
                         }
                 }

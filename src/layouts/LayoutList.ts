@@ -897,25 +897,14 @@ export class LayoutList extends Layout {
                         return;
                     }
 
-                    const context = JSON.stringify({
+                    const context = {
                         entity: this.view.getEntity(),
                         type: 'form',
                         name: this.view.getName(),
                         domain: ['id', '=', object.id]
-                    });
+                    };
 
-                    const url = new URL(window.location.href);
-                    const usesHashRouting = /^#\//.test(url.hash);
-                    if(usesHashRouting) {
-                        // example: /app/#/?context=...
-                        url.hash = `/?${new URLSearchParams({context})}`;
-                    }
-                    else {
-                        // example: /app/current-route?context=...
-                        url.searchParams.set('context', context);
-                        url.hash = '';
-                    }
-                    window.open(url.toString(), '_blank', 'noopener');
+                    this.openContextInNewTab(context);
                     return;
                 }
                 if(interactions.hasOwnProperty('click') && interactions.click === false) {
