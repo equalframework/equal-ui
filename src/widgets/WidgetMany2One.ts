@@ -641,25 +641,50 @@ export default class WidgetMany2One extends Widget {
                             // open targeted object in new context only if parent view didn't disable click/open interactions
                             const view = this.getLayout().getView();
                             let view_schema: any = view.getViewSchema();
-                            const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
 
-                            if( (!interactions.hasOwnProperty('click') || interactions.click)
-                                &&
-                                (!interactions.hasOwnProperty('open') || interactions.open)
-                            ) {
-                                this.$elem.on('click', async (event: any) => {
-                                    this.getLayout().openContext({
-                                        entity: this.config.foreign_object,
-                                        type: 'form',
-                                        name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
-                                        domain: ['id', '=', this.config.object_id]
-                                    });
-                                    event.stopPropagation();
-                                });
-                            }
-                            else {
-                                console.debug('view with explicit discard of click event');
-                            }
+                            this.$elem.on('click', async (event: any) => {
+                                const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
+
+                                const context = {
+                                    entity: this.config.foreign_object,
+                                    type: 'form',
+                                    name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
+                                    domain: ['id', '=', this.config.object_id]
+                                };
+
+                                if(event.ctrlKey || event.metaKey) {
+                                    if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
+                                        console.debug('view with explicit discard of ctrl_click event');
+                                        return;
+                                    }
+
+                                    const url = new URL(window.location.href);
+                                    const usesHashRouting = /^#\//.test(url.hash);
+                                    if(usesHashRouting) {
+                                        // example: /app/#/?context=...
+                                        url.hash = `/?${new URLSearchParams({context: JSON.stringify(context)})}`;
+                                    }
+                                    else {
+                                        // example: /app/current-route?context=...
+                                        url.searchParams.set('context', JSON.stringify(context));
+                                        url.hash = '';
+                                    }
+                                    window.open(url.toString(), '_blank', 'noopener');
+                                }
+                                else {
+                                    if(
+                                        (interactions.hasOwnProperty('click') && interactions.click === false)
+                                        || (interactions.hasOwnProperty('open') && interactions.open === false)
+                                    ) {
+                                        console.debug('view with explicit discard of click event');
+                                        return;
+                                    }
+
+                                    this.getLayout().openContext(context);
+                                }
+
+                                event.stopPropagation();
+                            });
                         }
                 }
                 break;

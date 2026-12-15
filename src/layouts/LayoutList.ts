@@ -890,15 +890,17 @@ export class LayoutList extends Layout {
                     return;
                 }
                 const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
-                // #todo - handle other interactions (`open`, `navigate`, `autofocus`, `click_right`,`ctrl_click`,`ctrl_click_right`,`dblclick`,`dblclick_right`)
-                if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
-                    console.debug('view with explicit discard of ctrl_click event');
-                    return;
-                }
+                // #todo - handle other interactions (`open`, `navigate`, `autofocus`, `click_right`, `ctrl_click_right`, `dblclick`, `dblclick_right`)
                 if(event.ctrlKey || event.metaKey) {
+                    if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
+                        console.debug('view with explicit discard of ctrl_click event');
+                        return;
+                    }
+
                     const context = JSON.stringify({
-                        view: `form.${this.view.name}`,
                         entity: this.view.getEntity(),
+                        type: 'form',
+                        name: this.view.getName(),
                         domain: ['id', '=', object.id]
                     });
 
