@@ -901,8 +901,19 @@ export class LayoutList extends Layout {
                         entity: this.view.getEntity(),
                         domain: ['id', '=', object.id]
                     });
-                    const url = `${window.location.pathname}#/?context=${encodeURIComponent(context)}`;
-                    window.open(url, '_blank');
+
+                    const url = new URL(window.location.href);
+                    const usesHashRouting = /^#\//.test(url.hash);
+                    if(usesHashRouting) {
+                        // example: /app/#/?context=...
+                        url.hash = `/?${new URLSearchParams({context})}`;
+                    }
+                    else {
+                        // example: /app/current-route?context=...
+                        url.searchParams.set('context', context);
+                        url.hash = '';
+                    }
+                    window.open(url.toString(), '_blank', 'noopener');
                     return;
                 }
                 if(interactions.hasOwnProperty('click') && interactions.click === false) {
