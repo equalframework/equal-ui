@@ -910,14 +910,14 @@ export class LayoutList extends Layout {
                             return;
                         }
 
-                        const context = {
+                        const config = {
                             entity: this.view.getEntity(),
                             type: 'form',
                             name: this.view.getName(),
                             domain: ['id', '=', object.id]
                         };
 
-                        this.openContextInNewTab(context);
+                        this.openContextInNewTab(config);
                     }
                     else {
                         this.view.setActiveObjectId(object.id);

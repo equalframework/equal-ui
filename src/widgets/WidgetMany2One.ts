@@ -652,7 +652,7 @@ export default class WidgetMany2One extends Widget {
                             this.$elem.on('click', async (event: any) => {
                                 const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
 
-                                const context = {
+                                const config = {
                                     entity: this.config.foreign_object,
                                     type: 'form',
                                     name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
@@ -665,7 +665,7 @@ export default class WidgetMany2One extends Widget {
                                         return;
                                     }
 
-                                    this.getLayout().openContextInNewTab(context);
+                                    this.getLayout().openContextInNewTab(config);
                                 }
                                 else {
                                     if(
@@ -676,7 +676,7 @@ export default class WidgetMany2One extends Widget {
                                         return;
                                     }
 
-                                    this.getLayout().openContext(context);
+                                    this.getLayout().openContext(config);
                                 }
 
                                 event.stopPropagation();
