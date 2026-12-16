@@ -581,38 +581,72 @@ class EventsListener {
     }
 
     /**
-     * Open the requested context in a new browser tab without altering any Frame.
-     * URL construction lives here so every caller uses the same routing convention.
+     * Open a URL, optionally enriched with an eQual context, in a new browser tab.
+     * When no URL is provided, the current application URL and routing mode are used.
      *
      * @param config
+     * @param target_url
      */
-    public openInNewTab(config: any) {
-        console.debug('EventsListener::openInNewTab', config);
+    public openInNewTab(config: any = null, target_url: string | null = null) {
+        console.debug('EventsListener::openInNewTab', config, target_url);
 
-        const target_context = {...config};
-        // These values only make sense in the originating Frame and must not cross tabs.
-        delete target_context.callback;
-        delete target_context.target;
-
-        const url = new URL(window.location.href);
-        const has_hash_routing = /^#\//.test(url.hash);
-        const serialized_context = JSON.stringify(target_context);
-
-        if(has_hash_routing) {
-            // example: /app/#/current-route?path=...&context=...
-            const hash = url.hash.substring(1);
-            const query_index = hash.indexOf('?');
-            const route = query_index >= 0 ? hash.substring(0, query_index) : hash;
-            const params = new URLSearchParams(query_index >= 0 ? hash.substring(query_index + 1) : '');
-            params.set('context', serialized_context);
-            url.hash = `${route}?${params}`;
+        // Resolve relative destinations against the current document without rebuilding their route.
+        let url: URL;
+        try {
+            url = target_url === null
+                ? new URL(window.location.href)
+                : new URL(target_url, window.location.href);
         }
-        else {
-            // example: /app/current-route?context=...
-            url.searchParams.set('context', serialized_context);
+        catch(error) {
+            console.warn('EventsListener::openInNewTab - invalid target URL', target_url, error);
+            return null;
         }
 
-        // This method must be reached synchronously from the user interaction.
+        // Only web destinations may be opened by this generic integration entry point.
+        if(url.protocol !== 'http:' && url.protocol !== 'https:') {
+            console.warn(`EventsListener::openInNewTab - unsupported protocol: ${url.protocol}`);
+            return null;
+        }
+
+        // Contexts are only injected into same-origin destinations to prevent data leakage.
+        if(config !== null && url.origin !== window.location.origin) {
+            console.warn('EventsListener::openInNewTab - context ignored for cross-origin destination');
+        }
+        else if(config !== null) {
+            const target_context = {...config};
+            // These values only make sense in the originating Frame and must not cross tabs.
+            delete target_context.callback;
+            delete target_context.target;
+
+            const serialized_context = JSON.stringify(target_context);
+            const uses_hash_routing = /^#\//.test(url.hash);
+
+            if(uses_hash_routing) {
+                // example: /app/#/current-route?path=...&context=...
+                // Without an explicit destination, preserve the historical root route behavior.
+                const hash = target_url === null ? '/' : url.hash.substring(1);
+                const fragment_index = hash.indexOf('#');
+                const hash_route = fragment_index >= 0 ? hash.substring(0, fragment_index) : hash;
+                const fragment = fragment_index >= 0 ? hash.substring(fragment_index) : '';
+                const query_index = hash_route.indexOf('?');
+                const route = query_index >= 0 ? hash_route.substring(0, query_index) : hash_route;
+                const params = new URLSearchParams(
+                    query_index >= 0 ? hash_route.substring(query_index + 1) : ''
+                );
+                params.set('context', serialized_context);
+                url.hash = `${route}?${params}${fragment}`;
+            }
+            else {
+                // example: /app/current-route?context=...
+                if(target_url === null) {
+                    // The legacy behavior did not carry an ordinary fragment to the new tab.
+                    url.hash = '';
+                }
+                url.searchParams.set('context', serialized_context);
+            }
+        }
+
+        // Keep this method synchronous until window.open() so browsers recognize the user interaction.
         return window.open(url.toString(), '_blank', 'noopener');
     }
 
