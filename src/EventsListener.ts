@@ -623,8 +623,7 @@ class EventsListener {
 
             if(uses_hash_routing) {
                 // example: /app/#/current-route?path=...&context=...
-                // Without an explicit destination, preserve the historical root route behavior.
-                const hash = target_url === null ? '/' : url.hash.substring(1);
+                const hash = url.hash.substring(1);
                 const fragment_index = hash.indexOf('#');
                 const hash_route = fragment_index >= 0 ? hash.substring(0, fragment_index) : hash;
                 const fragment = fragment_index >= 0 ? hash.substring(fragment_index) : '';
@@ -638,10 +637,6 @@ class EventsListener {
             }
             else {
                 // example: /app/current-route?context=...
-                if(target_url === null) {
-                    // The legacy behavior did not carry an ordinary fragment to the new tab.
-                    url.hash = '';
-                }
                 url.searchParams.set('context', serialized_context);
             }
         }
