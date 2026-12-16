@@ -678,6 +678,8 @@ export default class WidgetMany2One extends Widget {
 
                                     this.getLayout().openContext(context);
                                 }
+
+                                event.stopPropagation();
                             });
                         }
                 }
