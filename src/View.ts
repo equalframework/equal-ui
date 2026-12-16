@@ -393,7 +393,12 @@ export class View {
             if(this.view_schema.hasOwnProperty("filters")) {
                 if(Array.isArray(this.view_schema.filters)) {
                     for(let item of this.view_schema.filters) {
+                        item.label = TranslationService.resolve(this.translation, 'view', [this.getId(), 'filters'], item.id, item.label, 'label');
+                        item.description = TranslationService.resolve(this.translation, 'view', [this.getId(), 'filters'], item.id, item.description, 'description');
                         this.filters[item.id] = item;
+                        if(item.default === true) {
+                            this.applied_filters_ids.push(item.id);
+                        }
                     }
                 }
                 else {
@@ -3301,7 +3306,7 @@ export class View {
         let filter = this.filters[filter_id];
         let $filters_set = this.$headerContainer.find('.sb-view-header-list-filters-set');
         // make sure not to append a chip for same filter twice
-        $filters_set.find('#'+filter_id).remove();
+        $filters_set.find('#'+$.escapeSelector(filter_id)).remove();
         $filters_set.append(
             UIHelper.createChip(filter.description)
             .attr('id', filter_id)
@@ -3323,6 +3328,9 @@ export class View {
      *       "clause": ["language", "=", "fr"]
      */
     private async applyFilter(filter_id: string) {
+        if(this.applied_filters_ids.includes(filter_id)) {
+            return;
+        }
         this.applied_filters_ids.push(filter_id);
         this.showFilter(filter_id);
         this.setStart(0);
@@ -3338,7 +3346,7 @@ export class View {
             // delete this.filters[filter_id];
 
             let $filters_set = this.$headerContainer.find('.sb-view-header-list-filters-set');
-            $filters_set.find('#'+filter_id).remove();
+            $filters_set.find('#' + $.escapeSelector(filter_id)).remove();
 
             if(filter_id == 'filter_search_on_name') {
                 // reset value of search input

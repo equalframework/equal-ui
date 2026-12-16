@@ -34,6 +34,15 @@ export default class WidgetText extends Widget {
             mode = 'view';
         }
 
+        const usage = this.getUsage();
+        console.debug('WidgetText::render - resolving renderer', {
+            field: this.config.field,
+            usage,
+            mode,
+            layout: this.config.layout,
+            readonly: this.readonly
+        });
+
         switch(mode) {
             case 'edit':
                 if(this.config.layout == 'list') {
@@ -84,7 +93,8 @@ export default class WidgetText extends Widget {
                         Quill.register(SmallBlot);
                         Quill.register(BigBlot);
 
-                        const toolbar = this.getUsage().includes('text/plain')
+                        const isPlainText = usage.includes('text/plain');
+                        const toolbar = isPlainText
                             ? false
                             : [
                                 ['bold', 'italic', 'underline', 'strike'],
@@ -101,6 +111,13 @@ export default class WidgetText extends Widget {
                                 ],
                                 ['fullscreen']
                             ];
+
+                        console.debug('WidgetText::render - using Quill editor', {
+                            field: this.config.field,
+                            usage,
+                            renderer: isPlainText ? 'plain-text' : 'rich-text',
+                            toolbar: !isPlainText
+                        });
 
                         const editor = new Quill($editor[0], {
                             placeholder: this.config.description,
@@ -183,12 +200,17 @@ export default class WidgetText extends Widget {
                 }
                 else {
                     this.$elem = $('<div class="sb-ui-textarea" />');
-                    if(this.readonly && this.getUsage().includes('text/html')) {
-                        this.$elem.append(this.createReadonlyHtmlFrame(this.adaptIn(value)));
+                    const content = this.adaptIn(value);
+                    console.debug('WidgetText::render - rendering form value', {
+                        field: this.config.field,
+                        usage,
+                        renderer: (usage.includes('text/html') && this.readonly) ? 'html-frame' : 'inline-content'
+                    });
+                    if(usage.includes('text/html') && this.readonly) {
+                        this.$elem.append(this.createReadonlyHtmlFrame(content));
                     }
                     else {
-                        // convert breaks to <br /> only if usage is text/plain
-                        this.$elem.append( $('<div class="textarea-content" />').html(this.adaptIn(value)) );
+                        this.$elem.append( $('<div class="textarea-content" />').html(content) );
                     }
                     if(this.config.hasOwnProperty('height') && this.config.height > 0) {
                         this.$elem.css({height: this.config.height + 'px'});
@@ -297,34 +319,25 @@ export default class WidgetText extends Widget {
      * Adapt received to HTML (that will be processed by Quill)
      */
     private adaptIn(value: string): string {
-        let result: string = value ?? '';
+        let result: string = (value ?? '').trim();
         let usage: string = this.getUsage();
-        let mode = (this.readonly && this.config.layout == 'form') ? 'view' : this.mode;
         const isHtmlUsage = usage.includes('text/html');
         const isPlainTextUsage = usage.includes('text/plain');
+        const containsHtmlMarkup = this.containsHtmlMarkup(result);
 
         if(isHtmlUsage) {
-            const inputIsPlain = !this.containsHtmlMarkup(result);
-            result = inputIsPlain
-                ? this.plainTextToHtml(result)
-                : this.normalizeInputHtml(result);
+            result = containsHtmlMarkup
+                ? this.normalizeInputHtml(result)
+                : this.plainTextToHtml(result);
         }
-        else if(isPlainTextUsage && this.containsHtmlMarkup(result)) {
-            result = this.htmlToPlainText(result);
+        else if(isPlainTextUsage) {
+            if(containsHtmlMarkup) {
+                result = this.htmlToPlainText(result);
+            }
+            result = this.plainTextToHtml(result);
         }
-
-        switch(mode) {
-            case 'edit':
-                if(!isHtmlUsage) {
-                    result = this.plainTextToHtml(result);
-                }
-                break;
-            case 'view':
-                // #memo - we don't use Quill here
-                if(!isHtmlUsage) {
-                    result = this.plainTextToHtml(result);
-                }
-                break;
+        else {
+            // #todo
         }
 
         return result;
