@@ -383,7 +383,7 @@ export default class WidgetMany2One extends Widget {
 
                         // fetch first objects from config.foreign_object (use config.domain) + add an extra line ("advanced search...")
                         try {
-                            let response = await ApiService.collect(
+                            let response = (!val.trim().length && this.config.preload === false) ? [] : await ApiService.collect(
                                     this.config.foreign_object,
                                     tmpDomain.toArray(),
                                     ['id', 'name'],
