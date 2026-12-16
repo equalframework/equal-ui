@@ -242,17 +242,40 @@ export class LayoutForm extends Layout {
         const view_schema: any = this.view.getViewSchema();
 
         if(objects.length == 0) {
-            if(view_schema.hasOwnProperty('on_error') && view_schema.on_error.hasOwnProperty('missing')) {
-                if(view_schema.on_error.missing.hasOwnProperty('context')) {
+            const missing = view_schema?.on_error?.missing;
+            let message = TranslationService.instant('SB_VIEW_UNKNOWN_OBJECT');
+
+            if(missing && typeof missing === 'object') {
+                const has_context = missing.context && typeof missing.context === 'object' && !Array.isArray(missing.context);
+                const has_message = typeof missing.message === 'string' && missing.message.trim().length > 0;
+                const action_count = [missing.close === true, missing.close_all === true, has_context, has_message].filter(Boolean).length;
+
+                if(action_count > 1) {
+                    console.warn('LayoutForm::feed - on_error.missing expects exactly one action');
+                }
+
+                if(missing.close === true) {
+                    await this.view.closeContext();
+                    return;
+                }
+                else if(missing.close_all === true) {
                     await this.view.getContext().getFrame().closeAll();
-                    this.view.getContext().getFrame().openContext(view_schema.on_error.missing.context);
+                    return;
+                }
+                else if(has_context) {
+                    const frame = this.view.getContext().getFrame();
+                    await frame.closeAll();
+                    await frame.openContext(missing.context);
+                    return;
+                }
+                else if(has_message) {
+                    message = TranslationService.instant(missing.message.trim(), missing.message.trim());
                 }
             }
-            else {
-                let $viewHeader = this.view.getContainer().find('.sb-view-header').first();
-                $viewHeader.empty();
-                this.$layout.empty().append($('<div />').append($('<div />').css({ 'padding': '30px 20px', 'font-style': 'italic'}).text(TranslationService.instant('SB_VIEW_UNKNOWN_OBJECT'))));
-            }
+
+            let $viewHeader = this.view.getContainer().find('.sb-view-header').first();
+            $viewHeader.empty();
+            this.$layout.empty().append($('<div />').append($('<div />').css({ 'padding': '30px 20px', 'font-style': 'italic'}).text(message)));
             return;
         }
 
