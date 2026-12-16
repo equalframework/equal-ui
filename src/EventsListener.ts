@@ -595,17 +595,21 @@ class EventsListener {
         delete target_context.target;
 
         const url = new URL(window.location.href);
-        const usesHashRouting = /^#\//.test(url.hash);
+        const has_hash_routing = /^#\//.test(url.hash);
         const serialized_context = JSON.stringify(target_context);
 
-        if(usesHashRouting) {
-            // example: /app/#/?context=...
-            url.hash = `/?${new URLSearchParams({context: serialized_context})}`;
+        if(has_hash_routing) {
+            // example: /app/#/current-route?path=...&context=...
+            const hash = url.hash.substring(1);
+            const query_index = hash.indexOf('?');
+            const route = query_index >= 0 ? hash.substring(0, query_index) : hash;
+            const params = new URLSearchParams(query_index >= 0 ? hash.substring(query_index + 1) : '');
+            params.set('context', serialized_context);
+            url.hash = `${route}?${params}`;
         }
         else {
             // example: /app/current-route?context=...
             url.searchParams.set('context', serialized_context);
-            url.hash = '';
         }
 
         // This method must be reached synchronously from the user interaction.
