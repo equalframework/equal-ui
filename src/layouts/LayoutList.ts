@@ -890,45 +890,64 @@ export class LayoutList extends Layout {
                     return;
                 }
                 const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
-                // #todo - handle other interactions (`open`, `navigate`, `autofocus`, `click_right`,`ctrl_click`,`ctrl_click_right`,`dblclick`,`dblclick_right`)
-                if(interactions.hasOwnProperty('click') && interactions.click === false) {
-                    console.debug('view with explicit discard of click event');
-                    return;
-                }
-                if(this.view.getPurpose() == 'add' || this.view.getPurpose() == 'select') {
-                    this.addToSelection([object.id]);
-                    this.view.triggerAction('ACTION.SELECT');
-                    return;
+                // #todo - handle other interactions (`open`, `navigate`, `autofocus`, `click_right`, `ctrl_click_right`, `dblclick`, `dblclick_right`)
+                if(!event.ctrlKey && !event.metaKey) {
+                    if(interactions.hasOwnProperty('click') && interactions.click === false) {
+                        console.debug('view with explicit discard of click event');
+                        return;
+                    }
+                    if(this.view.getPurpose() == 'add' || this.view.getPurpose() == 'select') {
+                        this.addToSelection([object.id]);
+                        this.view.triggerAction('ACTION.SELECT');
+                        return;
+                    }
                 }
                 // discard click when row is being edited
                 if($this.attr('data-edit') == '0') {
-                    this.view.setActiveObjectId(object.id);
-
-                    let childViewSchema = await ApiService.getView(this.view.getEntity(), 'form' + '.' + this.view.getName());
-                    // fallback to view mode if `header.actions.ACTION.EDIT` is set to false
-                    let mode = this.view.getMode();
-                    if(childViewSchema.hasOwnProperty('header') && childViewSchema.header.hasOwnProperty('actions')) {
-                        if(childViewSchema.header.actions.hasOwnProperty('ACTION.EDIT') && childViewSchema.header.actions['ACTION.EDIT'] === false) {
-                            mode = 'view';
+                    if(event.ctrlKey || event.metaKey) {
+                        if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
+                            console.debug('view with explicit discard of ctrl_click event');
+                            return;
                         }
-                    }
 
-                    let config: any = {
+                        const config = {
+                            entity: this.view.getEntity(),
+                            type: 'form',
+                            name: this.view.getName(),
+                            domain: ['id', '=', object.id]
+                        };
+
+                        this.openContextInNewTab(config);
+                    }
+                    else {
+                        this.view.setActiveObjectId(object.id);
+
+                        let childViewSchema = await ApiService.getView(this.view.getEntity(), 'form' + '.' + this.view.getName());
+                        // fallback to view mode if `header.actions.ACTION.EDIT` is set to false
+                        let mode = this.view.getMode();
+                        if(childViewSchema.hasOwnProperty('header') && childViewSchema.header.hasOwnProperty('actions')) {
+                            if(childViewSchema.header.actions.hasOwnProperty('ACTION.EDIT') && childViewSchema.header.actions['ACTION.EDIT'] === false) {
+                                mode = 'view';
+                            }
+                        }
+
+                        let config: any = {
                             entity: this.view.getEntity(),
                             type: 'form',
                             name: this.view.getName(),
                             mode: mode,
                             domain: ['id', '=', object.id]
                         };
-                    // if current list is a widget, reload content after child context has been closed
-                    if(this.view.getPurpose() === 'widget') {
-                        config.callback = (data: any) => {
-                            // trigger a refresh of the current view
-                            this.view.onchangeView();
-                        };
-                    }
+                        // if current list is a widget, reload content after child context has been closed
+                        if(this.view.getPurpose() === 'widget') {
+                            config.callback = (data: any) => {
+                                // trigger a refresh of the current view
+                                this.view.onchangeView();
+                            };
+                        }
 
-                    this.openContext(config);
+                        this.openContext(config);
+                    }
                 }
             })
             // toggle mode for all cells in row

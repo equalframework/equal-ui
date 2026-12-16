@@ -126,6 +126,22 @@ export class Layout implements LayoutInterface{
         await this.view.openContext(config);
     }
 
+    public async openContextInNewTab(config: any) {
+        console.debug("Layout::openContextInNewTab", config);
+        const url = new URL(window.location.href);
+        const usesHashRouting = /^#\//.test(url.hash);
+        if(usesHashRouting) {
+            // example: /app/#/?context=...
+            url.hash = `/?${new URLSearchParams({context: JSON.stringify(config)})}`;
+        }
+        else {
+            // example: /app/current-route?context=...
+            url.searchParams.set('context', JSON.stringify(config));
+            url.hash = '';
+        }
+        window.open(url.toString(), '_blank', 'noopener');
+    }
+
     /**
      * Browse Layout for checking if required fields have a value set.
      * This method applies only to edit mode and stops after the first found missing value.

@@ -594,16 +594,23 @@ export default class WidgetMany2One extends Widget {
                         if(value.length && this.config.has_action_open) {
                             this.$elem.append($button_open);
                             // open targeted object in new context
-                            $button_open.on('click', async () => {
-                                if(this.config.hasOwnProperty('object_id') && this.config.object_id && this.config.object_id > 0) {
-                                    let view_type = 'form';
-                                    let view_name = (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default';
-                                    this.getLayout().openContext({
-                                        entity: this.config.foreign_object,
-                                        type: view_type,
-                                        name: view_name,
-                                        domain: ['id', '=', this.config.object_id]
-                                    });
+                            $button_open.on('click', async (event) => {
+                                if(!this.config.hasOwnProperty('object_id') || !this.config.object_id || this.config.object_id <= 0) {
+                                    return;
+                                }
+
+                                const context = {
+                                    entity: this.config.foreign_object,
+                                    type: 'form',
+                                    name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
+                                    domain: ['id', '=', this.config.object_id]
+                                };
+
+                                if(event.ctrlKey || event.metaKey) {
+                                    this.getLayout().openContextInNewTab(context);
+                                }
+                                else {
+                                    this.getLayout().openContext(context);
                                 }
                             });
                         }
@@ -641,25 +648,39 @@ export default class WidgetMany2One extends Widget {
                             // open targeted object in new context only if parent view didn't disable click/open interactions
                             const view = this.getLayout().getView();
                             let view_schema: any = view.getViewSchema();
-                            const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
 
-                            if( (!interactions.hasOwnProperty('click') || interactions.click)
-                                &&
-                                (!interactions.hasOwnProperty('open') || interactions.open)
-                            ) {
-                                this.$elem.on('click', async (event: any) => {
-                                    this.getLayout().openContext({
-                                        entity: this.config.foreign_object,
-                                        type: 'form',
-                                        name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
-                                        domain: ['id', '=', this.config.object_id]
-                                    });
-                                    event.stopPropagation();
-                                });
-                            }
-                            else {
-                                console.debug('view with explicit discard of click event');
-                            }
+                            this.$elem.on('click', async (event: any) => {
+                                const interactions = view_schema.layout?.interactions ?? (view_schema.interactions ?? {});
+
+                                const config = {
+                                    entity: this.config.foreign_object,
+                                    type: 'form',
+                                    name: (this.config.hasOwnProperty('view_name')) ? this.config.view_name : 'default',
+                                    domain: ['id', '=', this.config.object_id]
+                                };
+
+                                if(event.ctrlKey || event.metaKey) {
+                                    if(interactions.hasOwnProperty('ctrl_click') && interactions.ctrl_click === false) {
+                                        console.debug('view with explicit discard of ctrl_click event');
+                                        return;
+                                    }
+
+                                    this.getLayout().openContextInNewTab(config);
+                                }
+                                else {
+                                    if(
+                                        (interactions.hasOwnProperty('click') && interactions.click === false)
+                                        || (interactions.hasOwnProperty('open') && interactions.open === false)
+                                    ) {
+                                        console.debug('view with explicit discard of click event');
+                                        return;
+                                    }
+
+                                    this.getLayout().openContext(config);
+                                }
+
+                                event.stopPropagation();
+                            });
                         }
                 }
                 break;
