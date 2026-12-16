@@ -2,6 +2,8 @@ import { $ } from "./jquery-lib";
 
 import { Frame, View } from "./equal-lib";
 
+export type ContextOpenMode = 'default' | 'stacked' | 'popup' | 'new_tab';
+
 
 
 export class Context {
@@ -228,9 +230,10 @@ export class Context {
      * Relay Context opening requests to parent Frame.
      *
      * @param config
+     * @param open_mode
      */
-    public async openContext(config: any) {
-        await this.frame.openContext(config);
+    public async openContext(config: any, open_mode: ContextOpenMode = 'default') {
+        await this.frame.openContext(config, open_mode);
     }
 
 }

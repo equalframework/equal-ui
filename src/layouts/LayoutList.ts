@@ -917,7 +917,7 @@ export class LayoutList extends Layout {
                             domain: ['id', '=', object.id]
                         };
 
-                        this.openContextInNewTab(config);
+                        this.openContext(config, 'new_tab');
                     }
                     else {
                         this.view.setActiveObjectId(object.id);

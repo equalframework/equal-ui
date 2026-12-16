@@ -5,6 +5,7 @@ import EntityHelper from "./EntityHelper";
 import { ApiService, EnvService, TranslationService } from "./equal-services";
 import { UIHelper } from './material-lib';
 import Popover from "./Popover";
+import type { ContextOpenMode } from "./Context";
 
 /**
  * Frames handle a stack of contexts
@@ -767,16 +768,26 @@ export class Frame {
      * This method can be called by any child or sub-child (view, layout, widgets) (bottom-up).
      *
      * @param context
+     * @param open_mode
      */
-    public async openContext(context: any) {
-        context.target = this.domContainerSelector;
-        // we use eventlistener :: open() method in order to relay the context change to the outside
+    public async openContext(context: any, open_mode: ContextOpenMode = 'default') {
+        console.debug('Frame::openContext', context, open_mode);
 
-        if(this.display_mode == 'stacked') {
-            await this.eq.open(context);
-        }
-        else if(this.display_mode == 'popup') {
-            await this.eq.popup(context);
+        const resolved_open_mode = open_mode === 'default'
+            ? (this.display_mode === 'popup' ? 'popup' : 'stacked')
+            : open_mode;
+
+        switch(resolved_open_mode) {
+            case 'new_tab':
+                // Keep this call synchronous until window.open() so browsers recognize the user interaction.
+                this.eq.openInNewTab(context);
+                return;
+            case 'popup':
+                await this.eq.popup(context);
+                return;
+            case 'stacked':
+                await this.eq.open({...context, target: this.domContainerSelector});
+                return;
         }
     }
 

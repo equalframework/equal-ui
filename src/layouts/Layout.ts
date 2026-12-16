@@ -10,6 +10,7 @@ import { Domain, Clause, Condition, Reference } from "../Domain";
 import View from "../View";
 
 import { saveAs } from 'file-saver';
+import type { ContextOpenMode } from "../Context";
 
 /*
     There are two main branches of Layouts depending on what is to be displayed:
@@ -120,26 +121,11 @@ export class Layout implements LayoutInterface{
      * Relay Context opening requests to parent View.
      *
      * @param config
+     * @param open_mode
      */
-    public async openContext(config: any) {
-        console.debug("Layout::openContext", config);
-        await this.view.openContext(config);
-    }
-
-    public async openContextInNewTab(config: any) {
-        console.debug("Layout::openContextInNewTab", config);
-        const url = new URL(window.location.href);
-        const usesHashRouting = /^#\//.test(url.hash);
-        if(usesHashRouting) {
-            // example: /app/#/?context=...
-            url.hash = `/?${new URLSearchParams({context: JSON.stringify(config)})}`;
-        }
-        else {
-            // example: /app/current-route?context=...
-            url.searchParams.set('context', JSON.stringify(config));
-            url.hash = '';
-        }
-        window.open(url.toString(), '_blank', 'noopener');
+    public async openContext(config: any, open_mode: ContextOpenMode = 'default') {
+        console.debug("Layout::openContext", config, open_mode);
+        await this.view.openContext(config, open_mode);
     }
 
     /**
@@ -556,13 +542,10 @@ export class Layout implements LayoutInterface{
                 else if(object.hasOwnProperty('id')) {
                     context.domain = ['id', '=', object.id];
                 }
-                if(context.hasOwnProperty('display_mode') && context.display_mode === 'popup') {
-                    const eq = this.getView().getContext().getFrame().getEventListener();
-                    eq.popup(context);
-                }
-                else {
-                    this.getView().openContext(context);
-                }
+                const open_mode: ContextOpenMode = context.hasOwnProperty('display_mode') && context.display_mode === 'popup'
+                    ? 'popup'
+                    : 'default';
+                this.openContext(context, open_mode);
             }
         });
     }

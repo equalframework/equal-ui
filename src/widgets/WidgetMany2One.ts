@@ -606,12 +606,10 @@ export default class WidgetMany2One extends Widget {
                                     domain: ['id', '=', this.config.object_id]
                                 };
 
-                                if(event.ctrlKey || event.metaKey) {
-                                    this.getLayout().openContextInNewTab(context);
-                                }
-                                else {
-                                    this.getLayout().openContext(context);
-                                }
+                                this.getLayout().openContext(
+                                    context,
+                                    (event.ctrlKey || event.metaKey) ? 'new_tab' : 'default'
+                                );
                             });
                         }
 
@@ -664,8 +662,6 @@ export default class WidgetMany2One extends Widget {
                                         console.debug('view with explicit discard of ctrl_click event');
                                         return;
                                     }
-
-                                    this.getLayout().openContextInNewTab(config);
                                 }
                                 else {
                                     if(
@@ -675,9 +671,12 @@ export default class WidgetMany2One extends Widget {
                                         console.debug('view with explicit discard of click event');
                                         return;
                                     }
-
-                                    this.getLayout().openContext(config);
                                 }
+
+                                this.getLayout().openContext(
+                                    config,
+                                    (event.ctrlKey || event.metaKey) ? 'new_tab' : 'default'
+                                );
 
                                 event.stopPropagation();
                             });

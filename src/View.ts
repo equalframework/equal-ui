@@ -9,6 +9,7 @@ import { Clause, Reference } from "./Domain";
 import { evaluateConditionalValue } from "./ConditionalValue";
 
 import { saveAs } from 'file-saver';
+import type { ContextOpenMode } from "./Context";
 export class View {
     static readonly DEFAULT_CONTROLLER: string = 'model_collect';
     static readonly DEFAULT_ORDER: string = 'id';
@@ -1025,10 +1026,11 @@ export class View {
      * Relay Context opening requests to parent Context.
      *
      * @param config
+     * @param open_mode
      */
-    public async openContext(config: any) {
-        console.debug('View::openContext', config);
-        await this.context.openContext(config);
+    public async openContext(config: any, open_mode: ContextOpenMode = 'default') {
+        console.debug('View::openContext', config, open_mode);
+        await this.context.openContext(config, open_mode);
     }
 
     public async closeContext(data: any = {}, silent: boolean = false) {

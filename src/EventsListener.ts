@@ -581,6 +581,38 @@ class EventsListener {
     }
 
     /**
+     * Open the requested context in a new browser tab without altering any Frame.
+     * URL construction lives here so every caller uses the same routing convention.
+     *
+     * @param config
+     */
+    public openInNewTab(config: any) {
+        console.debug('EventsListener::openInNewTab', config);
+
+        const target_context = {...config};
+        // These values only make sense in the originating Frame and must not cross tabs.
+        delete target_context.callback;
+        delete target_context.target;
+
+        const url = new URL(window.location.href);
+        const usesHashRouting = /^#\//.test(url.hash);
+        const serialized_context = JSON.stringify(target_context);
+
+        if(usesHashRouting) {
+            // example: /app/#/?context=...
+            url.hash = `/?${new URLSearchParams({context: serialized_context})}`;
+        }
+        else {
+            // example: /app/current-route?context=...
+            url.searchParams.set('context', serialized_context);
+            url.hash = '';
+        }
+
+        // This method must be reached synchronously from the user interaction.
+        return window.open(url.toString(), '_blank', 'noopener');
+    }
+
+    /**
      * Open the requested context inside a new popup (no target container required).
      *
      * @param config
