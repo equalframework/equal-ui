@@ -2979,6 +2979,11 @@ export class View {
             return;
         }
 
+        const object = request?.object ?? this.model.find(object_id);
+        if(object?.state === 'draft') {
+            return;
+        }
+
         if(!(this.model_fields[field]?.multilang === true)) {
             console.warn('View::openDialogTranslate - field is not multilang', field);
             return;

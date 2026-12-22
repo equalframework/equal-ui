@@ -602,7 +602,7 @@ export class LayoutForm extends Layout {
                     $parent.data('readonly', readonly);
                     widget.setReadonly(readonly);
 
-                    widget.setConfig({...config, ready: true})
+                    widget.setConfig({...config, ready: true, object_state: object.state})
                         .setMode(this.view.getMode())
                         .setValue(value);
 
